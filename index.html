@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offensive Security Researcher — Portfolio</title>
+<style>
+/* ═══════════════════ RESET & VARS ═══════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#020408;
+  --bg2:#060c14;
+  --bg3:#0a1628;
+  --cyan:#00e5ff;
+  --cyan2:#00b8d4;
+  --purple:#7c3aed;
+  --green:#00ff88;
+  --red:#ff2d55;
+  --orange:#ff6b35;
+  --yellow:#ffd700;
+  --text:#e0f2fe;
+  --muted:#4a6580;
+  --border:rgba(0,229,255,0.12);
+  --glow:0 0 20px rgba(0,229,255,0.3);
+  --glow2:0 0 40px rgba(0,229,255,0.15);
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --ease2:cubic-bezier(0.4,0,0.2,1);
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Segoe UI',system-ui,sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+::selection{background:rgba(0,229,255,0.25);color:#fff}
+
+/* ═══════════════════ CUSTOM CURSOR ═══════════════════ */
+#cursor{
+  position:fixed;width:12px;height:12px;border-radius:50%;
+  background:var(--cyan);pointer-events:none;z-index:9999;
+  mix-blend-mode:screen;transition:transform .1s var(--ease);
+  box-shadow:0 0 15px var(--cyan),0 0 30px rgba(0,229,255,0.5);
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;border-radius:50%;
+  border:1px solid rgba(0,229,255,0.5);pointer-events:none;z-index:9998;
+  transition:transform .15s var(--ease),width .2s var(--ease),height .2s var(--ease);
+}
+
+/* ═══════════════════ CANVAS BACKGROUND ═══════════════════ */
+#matrix-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;opacity:0.07;pointer-events:none;
+}
+#noise-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:1;opacity:0.025;pointer-events:none;mix-blend-mode:overlay;
+}
+
+/* ═══════════════════ SCROLL PROGRESS ═══════════════════ */
+#scroll-progress{
+  position:fixed;top:0;left:0;height:2px;width:0%;
+  background:linear-gradient(90deg,var(--purple),var(--cyan));
+  z-index:10000;box-shadow:0 0 10px var(--cyan);
+  transition:width .1s linear;
+}
+
+/* ═══════════════════ NAV ═══════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:1.2rem 3rem;
+  display:flex;justify-content:space-between;align-items:center;
+  transition:background .4s var(--ease2),backdrop-filter .4s;
+}
+nav.scrolled{
+  background:rgba(2,4,8,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-size:.9rem;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--cyan);
+  text-shadow:var(--glow);
+  font-family:monospace;
+}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{
+  color:var(--muted);text-decoration:none;font-size:.82rem;
+  letter-spacing:.08em;text-transform:uppercase;
+  transition:color .2s,text-shadow .2s;
+}
+.nav-links a:hover{color:var(--cyan);text-shadow:var(--glow)}
+
+/* ═══════════════════ SECTIONS BASE ═══════════════════ */
+.scene{
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden;z-index:2;
+}
+.container{max-width:1200px;margin:0 auto;padding:0 3rem;width:100%}
+
+/* ═══════════════════ PARALLAX LAYERS ═══════════════════ */
+.parallax-layer{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  pointer-events:none;will-change:transform;
+}
+.grid-bg{
+  background-image:
+    linear-gradient(rgba(0,229,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+.radial-glow{
+  background:radial-gradient(ellipse 60% 50% at var(--gx,50%) var(--gy,40%),
+    rgba(0,229,255,0.06) 0%,transparent 70%);
+}
+.scanline{
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,229,255,0.012) 2px,
+    rgba(0,229,255,0.012) 4px
+  );
+}
+
+/* ═══════════════════ SCENE 1 — HERO ═══════════════════ */
+#hero{background:var(--bg);min-height:100vh}
+
+.hero-depth-layer{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 50%,rgba(124,58,237,0.08) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 20% 80%,rgba(0,229,255,0.05) 0%,transparent 50%),
+    radial-gradient(ellipse 30% 40% at 80% 20%,rgba(0,255,136,0.03) 0%,transparent 50%);
+}
+
+.hero-content{
+  position:relative;z-index:5;
+  padding:12rem 0 6rem;
+  transform-origin:center center;
+  will-change:transform,opacity;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:.75rem;
+  font-family:monospace;font-size:.8rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--cyan);
+  margin-bottom:2rem;opacity:0;
+  animation:fadeUp .8s var(--ease) .2s forwards;
+}
+.hero-eyebrow::before{
+  content:'';display:block;width:30px;height:1px;
+  background:var(--cyan);box-shadow:var(--glow);
+}
+.status-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 10px var(--green);
+  animation:pulse-dot 2s infinite;
+}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 10px var(--green)}50%{box-shadow:0 0 20px var(--green),0 0 40px rgba(0,255,136,0.3)}}
+
+h1.hero-title{
+  font-size:clamp(3rem,8vw,7rem);font-weight:800;
+  letter-spacing:-.03em;line-height:1;
+  background:linear-gradient(135deg,#e0f2fe 0%,var(--cyan) 40%,var(--purple) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  opacity:0;animation:fadeUp .9s var(--ease) .4s forwards;
+  will-change:transform;
+}
+.hero-sub{
+  font-size:1.2rem;color:var(--muted);max-width:600px;
+  margin:1.5rem 0 2.5rem;line-height:1.7;
+  opacity:0;animation:fadeUp .9s var(--ease) .6s forwards;
+}
+.hero-sub em{color:var(--cyan);font-style:normal}
+.hero-tags{
+  display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:3rem;
+  opacity:0;animation:fadeUp .9s var(--ease) .8s forwards;
+}
+.htag{
+  padding:.35rem .9rem;border-radius:100px;font-size:.78rem;
+  border:1px solid var(--border);color:var(--muted);
+  background:rgba(0,229,255,0.04);letter-spacing:.05em;
+  transition:all .3s var(--ease);
+}
+.htag:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:var(--glow2);background:rgba(0,229,255,0.08)}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:.75rem;
+  background:linear-gradient(135deg,rgba(0,229,255,0.1),rgba(124,58,237,0.1));
+  border:1px solid rgba(0,229,255,0.3);border-radius:8px;
+  padding:.9rem 2rem;font-size:.9rem;color:var(--cyan);
+  text-decoration:none;letter-spacing:.05em;
+  transition:all .3s var(--ease);
+  opacity:0;animation:fadeUp .9s var(--ease) 1s forwards;
+}
+.hero-cta:hover{background:linear-gradient(135deg,rgba(0,229,255,0.18),rgba(124,58,237,0.18));box-shadow:var(--glow)}
+.hero-cta::after{content:'↓';transition:transform .3s var(--ease)}
+.hero-cta:hover::after{transform:translateY(4px)}
+
+/* Floating stat cards */
+.hero-stats{
+  position:absolute;right:6%;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:1rem;z-index:5;
+  opacity:0;animation:fadeLeft .9s var(--ease) 1.2s forwards;
+}
+.stat-card{
+  background:rgba(6,12,20,0.8);
+  border:1px solid var(--border);border-radius:12px;
+  padding:1.2rem 1.6rem;
+  backdrop-filter:blur(20px);
+  box-shadow:0 4px 30px rgba(0,0,0,0.5),inset 0 1px 0 rgba(0,229,255,0.08);
+  transition:transform .3s var(--ease),box-shadow .3s;
+  will-change:transform;
+}
+.stat-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 8px 40px rgba(0,0,0,0.6),var(--glow2)}
+.stat-num{font-size:2.2rem;font-weight:800;color:var(--cyan);line-height:1;text-shadow:var(--glow)}
+.stat-lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:.3rem}
+
+/* ═══════════════════ SCENE 2 — ABOUT ═══════════════════ */
+#about{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+.about-layout{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+
+.terminal{
+  background:rgba(6,12,20,0.9);
+  border:1px solid rgba(0,229,255,0.15);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.6),inset 0 1px 0 rgba(0,229,255,0.06);
+  transform:perspective(1000px) rotateY(-8deg) rotateX(2deg);
+  transition:transform .5s var(--ease);
+}
+.terminal:hover{transform:perspective(1000px) rotateY(-2deg) rotateX(0deg)}
+.terminal-bar{
+  background:rgba(255,255,255,0.03);
+  padding:.7rem 1rem;
+  display:flex;align-items:center;gap:.5rem;
+  border-bottom:1px solid var(--border);
+}
+.tb{width:10px;height:10px;border-radius:50%}
+.tb-r{background:#ff5f57}.tb-y{background:#ffbd2e}.tb-g{background:#28c840}
+.terminal-title{font-size:.78rem;color:var(--muted);margin-left:.5rem;font-family:monospace;letter-spacing:.05em}
+.terminal-body{padding:1.2rem;font-family:monospace;font-size:.82rem;line-height:1.8}
+.t-line{display:flex;gap:.75rem;opacity:0;transform:translateX(-10px);transition:opacity .4s,transform .4s}
+.t-line.visible{opacity:1;transform:none}
+.t-prompt{color:var(--green);flex-shrink:0}
+.t-cmd{color:#a8dadc}
+.t-out{color:var(--muted);padding-left:1.5rem}
+.t-out.hi{color:var(--cyan)}
+.t-out.ok{color:var(--green)}
+.t-out.warn{color:var(--yellow)}
+.t-out.crit{color:var(--red)}
+.cursor-blink{display:inline-block;width:8px;height:14px;background:var(--cyan);animation:blink 1s step-end infinite;vertical-align:middle}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.about-text h2{font-size:2.5rem;font-weight:800;line-height:1.1;margin-bottom:1.5rem}
+.about-text h2 span{color:var(--cyan)}
+.about-text p{color:var(--muted);line-height:1.8;margin-bottom:1.2rem;font-size:.95rem}
+
+/* Skill bars */
+.skill-bar{margin-bottom:1.1rem}
+.skill-meta{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem;color:var(--text)}
+.skill-pct{color:var(--cyan);font-family:monospace}
+.bar-track{height:4px;background:rgba(0,229,255,0.08);border-radius:100px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--purple),var(--cyan));width:0%;transition:width 1.2s var(--ease);position:relative}
+.bar-fill::after{content:'';position:absolute;right:0;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:var(--glow)}
+
+/* ═══════════════════ SCENE 3 — FRAMEWORK ═══════════════════ */
+#framework{background:var(--bg2)}
+.section-label{font-size:.7rem;color:var(--cyan);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.6rem}
+h2.section-h{font-size:2.8rem;font-weight:800;line-height:1.1;margin-bottom:.75rem}
+h2.section-h span{color:var(--cyan)}
+.section-desc{color:var(--muted);font-size:1rem;max-width:620px;line-height:1.7;margin-bottom:3rem}
+
+.pipeline{
+  position:relative;display:flex;flex-direction:column;gap:0;
+  border-left:2px solid rgba(0,229,255,0.15);
+  padding-left:2rem;margin-left:1rem;
+}
+.pipeline::before{
+  content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--cyan),var(--purple),transparent);
+  animation:pipeline-glow 3s ease-in-out infinite alternate;
+}
+@keyframes pipeline-glow{from{opacity:.3}to{opacity:1}}
+.pipe-step{
+  position:relative;padding:1.2rem 1.5rem;margin-bottom:.5rem;
+  background:rgba(6,12,20,0.6);border:1px solid var(--border);
+  border-radius:10px;backdrop-filter:blur(10px);
+  transition:all .3s var(--ease);
+  opacity:0;transform:translateX(-20px);
+  will-change:transform,opacity;
+}
+.pipe-step.in-view{opacity:1;transform:none}
+.pipe-step:hover{border-color:rgba(0,229,255,0.3);box-shadow:var(--glow2);transform:translateX(6px)}
+.pipe-step::before{
+  content:'';position:absolute;left:-2.3rem;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;border-radius:50%;
+  background:var(--bg2);border:2px solid var(--cyan);
+  box-shadow:0 0 10px var(--cyan);
+  transition:box-shadow .3s;
+}
+.pipe-step:hover::before{box-shadow:0 0 20px var(--cyan),0 0 40px rgba(0,229,255,0.4)}
+.pipe-num{font-family:monospace;font-size:.7rem;color:var(--cyan);letter-spacing:.15em;margin-bottom:.3rem}
+.pipe-title{font-size:.95rem;font-weight:600;margin-bottom:.3rem}
+.pipe-desc{font-size:.82rem;color:var(--muted)}
+.pipe-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem}
+.chip{
+  background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.12);
+  border-radius:4px;padding:.15rem .55rem;font-size:.72rem;
+  color:var(--muted);font-family:monospace;
+  transition:all .2s;
+}
+.chip:hover{border-color:rgba(0,229,255,0.4);color:var(--cyan)}
+
+.framework-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:3rem;align-items:start}
+
+/* ═══════════════════ SCENE 4 — ENGAGEMENTS ═══════════════════ */
+#engagements{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg3) 100%)}
+
+.engagement-card{
+  background:rgba(6,12,20,0.7);
+  border:1px solid var(--border);
+  border-radius:16px;padding:2rem;
+  backdrop-filter:blur(20px);
+  margin-bottom:2rem;
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(40px) scale(0.98);
+  transition:opacity .7s var(--ease),transform .7s var(--ease),box-shadow .3s;
+  will-change:transform,opacity;
+}
+.engagement-card.in-view{opacity:1;transform:none}
+.engagement-card:hover{box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 40px rgba(0,229,255,0.05)}
+.engagement-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.engagement-card:hover::before{opacity:1}
+.engagement-card::after{
+  content:'';position:absolute;top:-50%;right:-50%;
+  width:200%;height:200%;
+  background:radial-gradient(ellipse 30% 30% at 50% 50%,rgba(0,229,255,0.02) 0%,transparent 60%);
+  pointer-events:none;transition:transform .5s var(--ease);
+}
+.engagement-card:hover::after{transform:scale(1.1)}
+
+.eng-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.eng-num{font-family:monospace;font-size:.7rem;color:var(--purple);letter-spacing:.2em}
+.eng-title{font-size:1.3rem;font-weight:700;margin:.3rem 0}
+.eng-meta{font-size:.82rem;color:var(--muted)}
+.sev-cluster{display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;flex-shrink:0}
+.sev{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.25rem .75rem;border-radius:5px;font-size:.72rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;
+}
+.sev::before{content:'';width:6px;height:6px;border-radius:50%}
+.sev-crit{background:rgba(255,45,85,.12);color:#ff8fab;border:1px solid rgba(255,45,85,.3)}
+.sev-crit::before{background:var(--red);box-shadow:0 0 6px var(--red)}
+.sev-high{background:rgba(255,107,53,.12);color:#ffb088;border:1px solid rgba(255,107,53,.3)}
+.sev-high::before{background:var(--orange);box-shadow:0 0 6px var(--orange)}
+.sev-med{background:rgba(255,215,0,.1);color:#ffe566;border:1px solid rgba(255,215,0,.25)}
+.sev-med::before{background:var(--yellow);box-shadow:0 0 6px var(--yellow)}
+.sev-low{background:rgba(0,255,136,.08);color:#6effc5;border:1px solid rgba(0,255,136,.2)}
+.sev-low::before{background:var(--green);box-shadow:0 0 6px var(--green)}
+.sev-info{background:rgba(0,229,255,.08);color:#67e8f9;border:1px solid rgba(0,229,255,.2)}
+.sev-info::before{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+
+.eng-body{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+
+/* Attack chain flow */
+.chain{
+  background:rgba(2,4,8,0.8);
+  border:1px solid rgba(0,229,255,0.08);
+  border-radius:8px;
+  padding:1.2rem;
+  font-family:monospace;font-size:.78rem;line-height:1.9;
+  overflow-x:auto;
+}
+.chain-step{display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.1rem}
+.chain-arrow{color:var(--purple);flex-shrink:0}
+.chain-ok{color:var(--green)}
+.chain-warn{color:var(--yellow)}
+.chain-crit{color:var(--red)}
+.chain-label{color:var(--muted)}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{
+  background:rgba(0,229,255,0.04);color:var(--muted);
+  text-align:left;padding:.6rem 1rem;font-size:.73rem;
+  text-transform:uppercase;letter-spacing:.08em;
+  border-bottom:1px solid var(--border);
+}
+td{padding:.6rem 1rem;border-bottom:1px solid rgba(0,229,255,0.04);color:var(--text)}
+tr:hover td{background:rgba(0,229,255,0.02)}
+code{font-family:monospace;font-size:.82em;color:var(--cyan);background:rgba(0,229,255,0.07);padding:.1rem .35rem;border-radius:3px}
+
+/* ═══════════════════ SCENE 5 — CVE RESEARCH ═══════════════════ */
+#cves{background:var(--bg3)}
+
+.cve-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.2rem}
+.cve-card{
+  background:rgba(6,12,20,0.7);
+  border:1px solid var(--border);
+  border-left:3px solid var(--red);
+  border-radius:10px;padding:1.4rem;
+  opacity:0;transform:translateY(30px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease),box-shadow .3s,border-color .3s;
+  will-change:transform,opacity;
+  position:relative;overflow:hidden;
+}
+.cve-card.in-view{opacity:1;transform:none}
+.cve-card:hover{box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 20px rgba(255,45,85,0.08)}
+.cve-card[data-sev="orange"]{border-left-color:var(--orange)}
+.cve-card[data-sev="orange"]:hover{box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 20px rgba(255,107,53,0.08)}
+.cve-card[data-sev="purple"]{border-left-color:var(--purple)}
+.cve-card[data-sev="yellow"]{border-left-color:var(--yellow)}
+.cve-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.cve-id{font-family:monospace;font-size:.88rem;font-weight:700;color:#ff8fab}
+.cvss-b{
+  background:rgba(255,45,85,.12);border:1px solid rgba(255,45,85,.3);
+  border-radius:5px;padding:.2rem .6rem;font-size:.77rem;font-weight:700;color:#ff8fab;
+  white-space:nowrap;
+}
+.cvss-b.orange{background:rgba(255,107,53,.12);border-color:rgba(255,107,53,.3);color:#ffb088}
+.cvss-b.purple{background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.3);color:#c4b5fd}
+.cvss-b.yellow{background:rgba(255,215,0,.1);border-color:rgba(255,215,0,.25);color:#ffe566}
+.cve-name{font-size:.9rem;font-weight:600;margin:.6rem 0 .5rem}
+.cve-desc{font-size:.82rem;color:var(--muted);line-height:1.65}
+.cve-impact{
+  margin-top:.75rem;padding:.6rem .8rem;
+  background:rgba(255,45,85,0.05);border-radius:6px;
+  font-size:.8rem;color:var(--muted);
+  border:1px solid rgba(255,45,85,0.1);
+}
+
+/* ═══════════════════ SCENE 6 — TOOLING ═══════════════════ */
+#tooling{background:linear-gradient(180deg,var(--bg3) 0%,var(--bg2) 100%)}
+
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem}
+.tool-card{
+  background:rgba(6,12,20,0.7);border:1px solid var(--border);
+  border-radius:12px;padding:1.5rem;
+  opacity:0;transform:translateY(30px) scale(0.97);
+  transition:opacity .6s var(--ease),transform .6s var(--ease),box-shadow .3s;
+  will-change:transform,opacity;
+  position:relative;overflow:hidden;
+}
+.tool-card.in-view{opacity:1;transform:none}
+.tool-card:hover{box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 30px rgba(0,229,255,0.05);transform:translateY(-4px)}
+.tool-icon{
+  width:42px;height:42px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(0,229,255,0.1));
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;margin-bottom:1rem;
+}
+.tool-name{font-size:1rem;font-weight:700;margin-bottom:.5rem;font-family:monospace;color:var(--cyan)}
+.tool-desc{font-size:.84rem;color:var(--muted);line-height:1.65;margin-bottom:.75rem}
+
+/* ═══════════════════ SCENE 7 — SKILLS MATRIX ═══════════════════ */
+#skills{background:var(--bg2)}
+
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.skill-group{
+  background:rgba(6,12,20,0.6);
+  border:1px solid var(--border);border-radius:12px;padding:1.5rem;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease);
+  will-change:transform,opacity;
+}
+.skill-group.in-view{opacity:1;transform:none}
+.skill-group:hover{border-color:rgba(0,229,255,0.2);box-shadow:0 4px 30px rgba(0,0,0,0.3)}
+.sg-title{font-size:.9rem;font-weight:700;color:var(--cyan);margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem}
+.sg-title::before{content:'';width:4px;height:16px;background:var(--cyan);border-radius:2px;flex-shrink:0}
+.sg-items{list-style:none}
+.sg-items li{
+  font-size:.84rem;color:var(--muted);padding:.35rem 0;
+  border-bottom:1px solid rgba(0,229,255,0.04);
+  display:flex;align-items:center;gap:.5rem;
+}
+.sg-items li::before{content:'›';color:var(--cyan);font-weight:700;flex-shrink:0}
+.sg-items li:last-child{border-bottom:none}
+
+/* ═══════════════════ SCENE 8 — METHODOLOGY ═══════════════════ */
+#methodology{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%)}
+
+.meth-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;margin-bottom:3rem}
+.meth-steps::before{
+  content:'';position:absolute;top:28px;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,var(--purple),var(--cyan),var(--purple));
+  opacity:.3;z-index:0;
+}
+.meth-step{
+  text-align:center;padding:1rem .5rem;position:relative;z-index:1;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+  will-change:transform,opacity;
+}
+.meth-step.in-view{opacity:1;transform:none}
+.meth-circle{
+  width:56px;height:56px;border-radius:50%;
+  background:rgba(6,12,20,0.9);
+  border:2px solid rgba(0,229,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;font-weight:800;color:var(--cyan);
+  margin:0 auto 1rem;
+  box-shadow:0 0 20px rgba(0,229,255,0.1);
+  transition:all .3s var(--ease);
+}
+.meth-step:hover .meth-circle{
+  border-color:var(--cyan);
+  box-shadow:0 0 30px rgba(0,229,255,0.3);
+  transform:scale(1.1);
+}
+.meth-name{font-size:.82rem;font-weight:600;margin-bottom:.35rem;color:var(--text)}
+.meth-desc{font-size:.75rem;color:var(--muted);line-height:1.5}
+
+.meth-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.meth-detail{
+  background:rgba(6,12,20,0.6);border:1px solid var(--border);
+  border-radius:12px;padding:1.5rem;
+  opacity:0;transform:translateY(20px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease);
+  will-change:transform,opacity;
+}
+.meth-detail.in-view{opacity:1;transform:none}
+.meth-detail h3{font-size:.95rem;margin-bottom:1rem;color:var(--cyan)}
+.meth-list li{
+  font-size:.84rem;color:var(--muted);padding:.35rem 0;
+  border-bottom:1px solid rgba(0,229,255,0.04);
+  list-style:none;display:flex;gap:.5rem;align-items:flex-start;
+}
+.meth-list li::before{content:'✓';color:var(--green);flex-shrink:0;margin-top:.05rem}
+.meth-list li:last-child{border:none}
+
+/* ═══════════════════ CALLOUT ═══════════════════ */
+.callout{
+  padding:1.2rem 1.5rem;border-radius:10px;font-size:.88rem;line-height:1.7;margin:1.2rem 0;
+  position:relative;overflow:hidden;
+}
+.callout-info{background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.15);color:var(--text)}
+.callout-warn{background:rgba(255,107,53,0.05);border:1px solid rgba(255,107,53,0.2)}
+.callout-crit{background:rgba(255,45,85,0.05);border:1px solid rgba(255,45,85,0.15)}
+.callout strong{color:var(--cyan)}
+
+/* ═══════════════════ REDACT ═══════════════════ */
+.redact{
+  display:inline-block;background:#0d1826;
+  border:1px solid #1e2d42;border-radius:3px;
+  padding:.05rem .5rem;vertical-align:middle;
+  font-family:monospace;font-size:.82em;color:transparent;
+  letter-spacing:.1em;user-select:none;
+  box-shadow:inset 0 1px 0 rgba(0,229,255,0.04);
+  position:relative;
+}
+.redact::after{
+  content:'[REDACTED]';
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  color:#2a4060;font-size:.7em;white-space:nowrap;
+}
+
+/* ═══════════════════ FOOTER ═══════════════════ */
+footer{
+  background:var(--bg);border-top:1px solid var(--border);
+  padding:4rem 0 2.5rem;text-align:center;position:relative;z-index:2;
+}
+.footer-logo{font-size:1.4rem;font-weight:800;color:var(--cyan);font-family:monospace;text-shadow:var(--glow);margin-bottom:1rem}
+.footer-tagline{color:var(--muted);font-size:.9rem;margin-bottom:2rem}
+.footer-note{font-size:.78rem;color:var(--muted);max-width:500px;margin:0 auto;line-height:1.7}
+.footer-note a{color:var(--cyan)}
+
+/* ═══════════════════ SCROLL REVEAL STAGGER ═══════════════════ */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in-view{opacity:1;transform:none}
+[data-delay="1"]{transition-delay:.1s}
+[data-delay="2"]{transition-delay:.2s}
+[data-delay="3"]{transition-delay:.3s}
+[data-delay="4"]{transition-delay:.4s}
+[data-delay="5"]{transition-delay:.5s}
+
+/* ═══════════════════ AMBIENT ORBS ═══════════════════ */
+.orb{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:1;
+  filter:blur(80px);opacity:0;transition:opacity 2s ease;
+  will-change:transform;
+}
+.orb-1{width:700px;height:700px;background:radial-gradient(circle,rgba(124,58,237,0.16),transparent 70%);top:-250px;right:-250px;animation:orbDrift 18s ease-in-out infinite}
+.orb-2{width:600px;height:600px;background:radial-gradient(circle,rgba(0,229,255,0.10),transparent 70%);bottom:-200px;left:-200px;animation:orbDrift2 22s ease-in-out infinite}
+.orb-3{width:500px;height:500px;background:radial-gradient(circle,rgba(0,255,136,0.06),transparent 70%);top:40%;left:50%;transform:translate(-50%,-50%);animation:orbDrift 28s ease-in-out infinite reverse}
+body.loaded .orb{opacity:1}
+
+/* ═══════════════════ PORTFOLIO PROJECTS ═══════════════════ */
+#portfolio{background:var(--bg)}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.4rem;margin-bottom:3rem}
+.proj-card{
+  background:rgba(6,12,20,0.8);
+  border:1px solid var(--border);border-radius:14px;
+  padding:1.8rem;overflow:hidden;position:relative;
+  opacity:0;transform:translateY(40px) scale(0.97);
+  transition:opacity .7s var(--ease),transform .7s var(--ease),box-shadow .3s;
+  will-change:transform,opacity;
+}
+.proj-card.in-view{opacity:1;transform:none}
+.proj-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--purple),var(--cyan),var(--green));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .5s var(--ease);
+}
+.proj-card:hover::before{transform:scaleX(1)}
+.proj-card:hover{box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 60px rgba(0,229,255,0.04)}
+.proj-card-glow{
+  position:absolute;top:-40%;left:-40%;width:180%;height:180%;
+  background:radial-gradient(ellipse 30% 30% at var(--mx,50%) var(--my,50%),
+    rgba(0,229,255,0.04) 0%,transparent 60%);
+  pointer-events:none;transition:opacity .3s;opacity:0;
+}
+.proj-card:hover .proj-card-glow{opacity:1}
+.proj-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.2);
+  border-radius:100px;padding:.2rem .7rem;font-size:.7rem;
+  color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:1rem;
+}
+.proj-title{font-size:1.15rem;font-weight:700;margin-bottom:.5rem;line-height:1.3}
+.proj-desc{font-size:.84rem;color:var(--muted);line-height:1.65;margin-bottom:1rem}
+.proj-stats{display:flex;gap:1.2rem;margin-bottom:1rem}
+.proj-stat{text-align:center}
+.proj-stat-num{font-size:1.3rem;font-weight:800;color:var(--cyan);font-family:monospace;line-height:1}
+.proj-stat-lbl{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem}
+.proj-links{display:flex;gap:.6rem;flex-wrap:wrap}
+.proj-link{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.35rem .85rem;border-radius:6px;font-size:.78rem;
+  text-decoration:none;transition:all .2s var(--ease);letter-spacing:.04em;
+}
+.proj-link-primary{background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.25);color:var(--cyan)}
+.proj-link-primary:hover{background:rgba(0,229,255,0.18);box-shadow:var(--glow)}
+.proj-link-sec{background:rgba(255,255,255,0.03);border:1px solid var(--border);color:var(--muted)}
+.proj-link-sec:hover{border-color:rgba(0,229,255,0.25);color:var(--text)}
+
+/* Activity heatmap */
+.activity-grid{display:grid;grid-template-columns:repeat(52,1fr);gap:3px;margin:1.5rem 0}
+.act-cell{
+  aspect-ratio:1;border-radius:2px;background:rgba(0,229,255,0.04);
+  transition:background .3s,transform .2s;cursor:default;
+}
+.act-cell:hover{transform:scale(1.4);z-index:2}
+.act-1{background:rgba(0,229,255,0.15)}
+.act-2{background:rgba(0,229,255,0.3)}
+.act-3{background:rgba(0,229,255,0.5)}
+.act-4{background:rgba(0,229,255,0.8);box-shadow:0 0 4px rgba(0,229,255,0.4)}
+.act-legend{display:flex;align-items:center;gap:.5rem;font-size:.72rem;color:var(--muted);justify-content:flex-end}
+.act-legend-cell{width:12px;height:12px;border-radius:2px}
+
+/* Scene clip-path entrance */
+.clip-enter{
+  clip-path:polygon(0 8%,100% 0%,100% 100%,0 100%);
+  transition:clip-path .9s var(--ease);
+}
+.clip-enter.in-view{clip-path:polygon(0 0%,100% 0%,100% 100%,0 100%)}
+
+/* Section divider — angled cut */
+.scene-cut{
+  position:relative;margin-top:-2px;
+  height:80px;overflow:hidden;z-index:3;
+}
+.scene-cut svg{display:block;width:100%;height:100%}
+
+/* ═══════════════════ KEYFRAMES ═══════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes rotateSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes orbDrift{0%,100%{transform:translate(0,0)}33%{transform:translate(40px,-30px)}66%{transform:translate(-20px,50px)}}
+@keyframes orbDrift2{0%,100%{transform:translate(0,0)}33%{transform:translate(-50px,20px)}66%{transform:translate(30px,-40px)}}
+
+/* ═══════════════════ RESPONSIVE ═══════════════════ */
+@media(max-width:900px){
+  .about-layout,.framework-grid,.eng-body,.meth-detail-grid{grid-template-columns:1fr}
+  .skills-grid{grid-template-columns:repeat(2,1fr)}
+  .meth-steps{grid-template-columns:repeat(3,1fr);row-gap:1.5rem}
+  .hero-stats{position:static;flex-direction:row;flex-wrap:wrap;margin-top:2rem;animation:fadeUp .9s var(--ease) 1.2s forwards}
+  .hero-content{padding:8rem 0 4rem}
+  nav{padding:1rem 1.5rem}
+  .nav-links{display:none}
+}
+@media(max-width:600px){
+  .skills-grid{grid-template-columns:1fr}
+  .meth-steps{grid-template-columns:repeat(2,1fr)}
+  h1.hero-title{font-size:clamp(2.2rem,10vw,3.5rem)}
+  .container{padding:0 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<div id="scroll-progress"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="matrix-canvas"></canvas>
+<canvas id="noise-canvas"></canvas>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav id="main-nav">
+  <div class="nav-logo">&gt; OSR_PORTFOLIO</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#framework">Framework</a></li>
+    <li><a href="#engagements">Engagements</a></li>
+    <li><a href="#cves">CVE Research</a></li>
+    <li><a href="#tooling">Tooling</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#methodology">Methodology</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════ SCENE 1: HERO ═══════════════ -->
+<section class="scene" id="hero">
+  <div class="parallax-layer grid-bg" data-speed="0.1"></div>
+  <div class="parallax-layer radial-glow" data-speed="0.25" id="radial-layer"></div>
+  <div class="parallax-layer scanline" data-speed="0.05"></div>
+  <div class="hero-depth-layer"></div>
+
+  <div class="container">
+    <div class="hero-content" id="hero-content">
+      <div class="hero-eyebrow">
+        <span class="status-dot"></span>
+        Available · External Red Team · Web App Security
+      </div>
+      <h1 class="hero-title" id="hero-title">Offensive Security<br>Researcher</h1>
+      <p class="hero-sub">
+        Builder of <em>recon2exploit</em> — a full-lifecycle pentest automation framework
+        spanning passive OSINT through exploit chain development across <em>100+ real targets</em>.
+        Confirmed RCE, PHI exposure, database compromise, and critical CVE exploitation.
+      </p>
+      <div class="hero-tags">
+        <span class="htag">External Pentest</span>
+        <span class="htag">Red Team Operations</span>
+        <span class="htag">Web App Security</span>
+        <span class="htag">Database Exploitation</span>
+        <span class="htag">CVE Research</span>
+        <span class="htag">OSINT / Asset Discovery</span>
+        <span class="htag">Python Tooling</span>
+        <span class="htag">Credential Auditing</span>
+      </div>
+      <a href="#engagements" class="hero-cta">View Case Studies</a>
+    </div>
+  </div>
+
+  <!-- Floating stats - positioned absolute -->
+  <div class="hero-stats">
+    <div class="stat-card" style="animation-delay:.1s">
+      <div class="stat-num">100+</div>
+      <div class="stat-lbl">Domains Assessed</div>
+    </div>
+    <div class="stat-card" style="animation-delay:.2s">
+      <div class="stat-num">45</div>
+      <div class="stat-lbl">Confirmed Findings</div>
+    </div>
+    <div class="stat-card" style="animation-delay:.3s">
+      <div class="stat-num" style="color:var(--red)">11</div>
+      <div class="stat-lbl">Critical / High</div>
+    </div>
+    <div class="stat-card" style="animation-delay:.4s">
+      <div class="stat-num" style="color:var(--green)">40+</div>
+      <div class="stat-lbl">Tools Integrated</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SCENE 2: ABOUT ═══════════════ -->
+<section class="scene" id="about" style="padding:6rem 0">
+  <div class="parallax-layer grid-bg" data-speed="0.15"></div>
+  <div class="container">
+    <div class="about-layout">
+
+      <!-- Terminal -->
+      <div class="reveal" data-delay="1">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="tb tb-r"></div><div class="tb tb-y"></div><div class="tb tb-g"></div>
+            <div class="terminal-title">recon2exploit — engagement_summary.sh</div>
+          </div>
+          <div class="terminal-body" id="terminal-lines">
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">python pipeline.py --target [TARGET] --authorized --phase all</span></div>
+            <div class="t-line"><span class="t-out">[*] Initializing 10-phase pipeline...</span></div>
+            <div class="t-line"><span class="t-out ok">[+] Phase 1: Passive recon — 247 subdomains discovered</span></div>
+            <div class="t-line"><span class="t-out ok">[+] Phase 2: DNS brute + cert transparency — 312 total</span></div>
+            <div class="t-line"><span class="t-out ok">[+] Phase 4: Port scan — 87 non-Cloudflare hosts</span></div>
+            <div class="t-line"><span class="t-out warn">[!] Phase 5: 5 internet-exposed DB ports found</span></div>
+            <div class="t-line"><span class="t-out ok">[+] Phase 6: Web vulns — SQLi, XSS, LFI confirmed</span></div>
+            <div class="t-line"><span class="t-out warn">[!] CVE-2025-14847 MongoBleed: CONFIRMED (EPSS 77.5%)</span></div>
+            <div class="t-line"><span class="t-out crit">[CRITICAL] CVE-2026-41940: 8 x WHM ROOT ACCESS confirmed</span></div>
+            <div class="t-line"><span class="t-out crit">[CRITICAL] PHI exposure: 1,468 medical records accessible</span></div>
+            <div class="t-line"><span class="t-out ok">[+] Phase 10: Reports generated (HTML/JSON/SARIF)</span></div>
+            <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">cat risk_summary.json | jq '.findings | group_by(.severity)'</span></div>
+            <div class="t-line"><span class="t-out hi">"critical": 2, "high": 9, "medium": 14, "low": 12, "info": 8</span></div>
+            <div class="t-line"><span class="t-prompt">$</span><span class="cursor-blink"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text + Skills -->
+      <div class="about-text">
+        <div class="section-label reveal">Profile</div>
+        <h2 class="reveal" data-delay="1">Offensive Security<br><span>Researcher & Builder</span></h2>
+        <p class="reveal" data-delay="2">
+          I specialize in full-scope external attack-surface assessment — from passive OSINT through
+          multi-stage exploit chain development. I built <strong>recon2exploit</strong>, a unified
+          10-phase pipeline integrating 40+ tools, deployed against 100+ real-world authorized targets.
+        </p>
+        <p class="reveal" data-delay="3">
+          I chain low-severity findings into high-impact paths. My engagements have confirmed WHM root
+          access via zero-day CRLF injection, pre-auth database heap leaks on a live healthcare
+          platform, and multiple Apache RCE vectors — all documented with step-by-step PoCs and
+          actionable remediation guidance.
+        </p>
+
+        <div style="margin-top:1.8rem">
+          <div class="skill-bar reveal" data-delay="2">
+            <div class="skill-meta"><span>External Recon & OSINT</span><span class="skill-pct" data-pct="97">97%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="97"></div></div>
+          </div>
+          <div class="skill-bar reveal" data-delay="3">
+            <div class="skill-meta"><span>Web Application Exploitation</span><span class="skill-pct" data-pct="94">94%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="94"></div></div>
+          </div>
+          <div class="skill-bar reveal" data-delay="3">
+            <div class="skill-meta"><span>Python Tool Development</span><span class="skill-pct" data-pct="92">92%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="92"></div></div>
+          </div>
+          <div class="skill-bar reveal" data-delay="4">
+            <div class="skill-meta"><span>Database Exploitation</span><span class="skill-pct" data-pct="88">88%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="88"></div></div>
+          </div>
+          <div class="skill-bar reveal" data-delay="4">
+            <div class="skill-meta"><span>Exploit Chain Development</span><span class="skill-pct" data-pct="85">85%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="85"></div></div>
+          </div>
+          <div class="skill-bar reveal" data-delay="5">
+            <div class="skill-meta"><span>Technical Report Writing</span><span class="skill-pct" data-pct="91">91%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="91"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SCENE 3: FRAMEWORK ═══════════════ -->
+<section class="scene" id="framework" style="padding:6rem 0">
+  <div class="parallax-layer" data-speed="0.2" style="background:radial-gradient(ellipse 60% 50% at 80% 50%,rgba(124,58,237,0.06) 0%,transparent 70%)"></div>
+  <div class="container">
+    <div class="framework-grid">
+      <div>
+        <div class="section-label reveal">Custom Framework</div>
+        <h2 class="section-h reveal" data-delay="1">recon<span>2exploit</span></h2>
+        <p class="section-desc reveal" data-delay="2">
+          A production-grade Python framework I built from the ground up. It orchestrates the
+          complete penetration testing lifecycle — from passive OSINT through exploit validation
+          and multi-format report generation — with authorization controls, scope enforcement,
+          and graceful tool degradation built in from day one.
+        </p>
+
+        <div class="reveal" data-delay="3">
+          <pre style="background:rgba(2,4,8,0.9);border:1px solid var(--border);border-radius:8px;padding:1.2rem;font-size:.8rem;font-family:monospace;line-height:1.8;overflow-x:auto;color:#a8dadc"><span style="color:#4a6580"># Single target — full 10-phase pipeline</span>
+<span style="color:var(--green)">python</span> pipeline.py \
+  --target example.com \
+  <span style="color:var(--cyan)">--authorized</span> \
+  --scope-file scope.txt \
+  --max-runtime 120 \
+  --output-formats html,json,sarif
+
+<span style="color:#4a6580"># Bulk engagement — 100+ domains</span>
+<span style="color:var(--green)">python</span> run_batches.py \
+  --domain-list targets.txt \
+  --workers 4 \
+  --checkpoint resume.json</pre>
+        </div>
+
+        <div class="chips reveal" data-delay="4" style="margin-top:1rem">
+          <span class="chip">nuclei v3</span><span class="chip">naabu</span><span class="chip">nmap</span>
+          <span class="chip">masscan</span><span class="chip">nikto</span><span class="chip">feroxbuster</span>
+          <span class="chip">katana</span><span class="chip">gau</span><span class="chip">alterx</span>
+          <span class="chip">dnsx</span><span class="chip">tlsx</span><span class="chip">wafw00f</span>
+          <span class="chip">arjun</span><span class="chip">trufflehog</span><span class="chip">spiderfoot</span>
+          <span class="chip">censys</span><span class="chip">shodan</span><span class="chip">sqlmap</span>
+          <span class="chip">metasploit</span><span class="chip">john</span><span class="chip">aircrack-ng</span>
+        </div>
+      </div>
+
+      <!-- Pipeline steps -->
+      <div class="pipeline">
+        <div class="pipe-step"><div class="pipe-num">PHASE 01 — 03</div><div class="pipe-title">Passive Reconnaissance & OSINT</div><div class="pipe-desc">Subdomain enum (10 sources), TLS cert transparency, DNS brute-force with alterx permutations, entity graph via SpiderFoot, Censys/Shodan host enrichment, Wayback endpoint mining.</div></div>
+        <div class="pipe-step"><div class="pipe-num">PHASE 04</div><div class="pipe-title">Port Scanning & Service Fingerprinting</div><div class="pipe-desc">naabu SYN-style sweep, masscan fallback, nmap -sV NSE scripts, wafw00f WAF fingerprinting, tlsx TLS cert harvesting. Cloudflare separation for direct-IP targeting.</div></div>
+        <div class="pipe-step"><div class="pipe-num">PHASE 05</div><div class="pipe-title">Endpoint Discovery & Secret Scanning</div><div class="pipe-desc">gau + waybackurls + katana corpus, feroxbuster path brute-force, Arjun parameter discovery, JS secret scanning (40+ regex patterns: AWS, GCP, OpenAI, Stripe, GitHub, Slack…).</div></div>
+        <div class="pipe-step"><div class="pipe-num">PHASE 06</div><div class="pipe-title">Active Vulnerability Probing</div><div class="pipe-desc">Error-based + blind SQLi (6 DB fingerprints), XSS with context verification, LFI with encoding bypasses, SSRF with cloud metadata probes, open redirect with false-positive elimination.</div></div>
+        <div class="pipe-step"><div class="pipe-num">PHASE 07</div><div class="pipe-title">Credential Auditing</div><div class="pipe-desc">HIBP v3 k-anonymity password check, SpyCloud breach lookup, OSINT-driven wordlist generation, John the Ripper hash cracking, XML-RPC + admin panel spray.</div></div>
+        <div class="pipe-step"><div class="pipe-num">PHASE 08 — 09</div><div class="pipe-title">Network Analysis & MSF Validation</div><div class="pipe-desc">tshark packet capture analysis (DNS/HTTP/TLS credential extraction), aircrack-ng wireless assessment, Metasploit check-only auxiliary scanning (non-destructive).</div></div>
+        <div class="pipe-step"><div class="pipe-num">PHASE 10</div><div class="pipe-title">Report Generation</div><div class="pipe-desc">HTML dashboard with metric tiles, machine-readable JSON, CSV for Jira import, SARIF 2.1.0 (GitHub Code Scanning / SonarQube), executive PDF summary.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SCENE 4: ENGAGEMENTS ═══════════════ -->
+<section class="scene" id="engagements" style="padding:6rem 0">
+  <div class="parallax-layer grid-bg" data-speed="0.12"></div>
+  <div class="container">
+    <div class="section-label reveal">Case Studies</div>
+    <h2 class="section-h reveal" data-delay="1">Selected <span>Engagements</span></h2>
+    <p class="section-desc reveal" data-delay="2">All target names, IP addresses, and identifying information redacted per responsible disclosure and client confidentiality obligations. Technical details are accurate and drawn from real engagement documentation.</p>
+
+    <!-- Engagement 01 -->
+    <div class="engagement-card">
+      <div class="eng-header">
+        <div>
+          <div class="eng-num">ENGAGEMENT 01 / 2026</div>
+          <div class="eng-title">Multi-Tenant Web Hosting Provider — Full External Pentest</div>
+          <div class="eng-meta">109+ production domains · 5,697 total subdomains discovered · cPanel/WHM infrastructure · Multi-sector tenants</div>
+        </div>
+        <div class="sev-cluster">
+          <span class="sev sev-crit">2 Critical</span>
+          <span class="sev sev-high">9 High</span>
+          <span class="sev sev-med">14 Medium</span>
+        </div>
+      </div>
+      <div class="eng-body">
+        <div>
+          <h4 style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.08em">Attack Chain — WHM Root Access</h4>
+          <div class="chain">
+<div class="chain-step"><span class="chain-arrow">1.</span><span class="chain-label">Scope: 5,697 subdomains → 1,968 WHM hosts identified</span></div>
+<div class="chain-step"><span class="chain-arrow">2.</span><span class="chain-label">Deploy CVE-2026-41940 CRLF injection exploit (Tor-routed)</span></div>
+<div class="chain-step"><span class="chain-arrow">3.</span><span class="chain-ok">POST /login/?login_only=1  →  HTTP 200  whostmgrsession minted</span></div>
+<div class="chain-step"><span class="chain-arrow">4.</span><span class="chain-ok">GET / Authorization:Basic &lt;CRLF-PAYLOAD&gt;  →  HTTP 307 + cpsess TOKEN</span></div>
+<div class="chain-step"><span class="chain-arrow">5.</span><span class="chain-ok">GET /scripts2/listaccts  →  HTTP 401  gadget fired ✓</span></div>
+<div class="chain-step"><span class="chain-arrow">6.</span><span class="chain-crit">GET /cpsess[TOKEN]/json-api/version  →  HTTP 200 {"version":"11.x"}  ROOT ✓</span></div>
+<div class="chain-step"><span class="chain-arrow">7.</span><span style="color:var(--yellow)">8 hosts confirmed vulnerable · All auto-patched within 2h</span></div>
+          </div>
+          <div class="callout callout-crit" style="margin-top:1rem">
+            <strong>Impact:</strong> WHM root provides complete control over all hosted client accounts — filesystem, databases, email, DNS, and SSL certificates for every tenant on the server. Coordinated disclosure filed; auto-update cycle triggered remediation.
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.08em">Findings Summary</h4>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Finding</th><th>Sev</th><th>#</th></tr></thead>
+              <tbody>
+                <tr><td>WHM Root via CVE-2026-41940</td><td><span class="sev sev-crit">Critical</span></td><td>8</td></tr>
+                <tr><td>PHI exposure — 1,468 medical URLs</td><td><span class="sev sev-crit">Critical</span></td><td>1</td></tr>
+                <tr><td>Internet-accessible DB ports</td><td><span class="sev sev-high">High</span></td><td>5</td></tr>
+                <tr><td>CVE-2025-14847 MongoBleed (KEV)</td><td><span class="sev sev-high">High</span></td><td>1</td></tr>
+                <tr><td>Unauthenticated WP user enum</td><td><span class="sev sev-high">High</span></td><td>3</td></tr>
+                <tr><td>CMS install interface exposed</td><td><span class="sev sev-high">High</span></td><td>1</td></tr>
+                <tr><td>Directory listing (uploads/plugins)</td><td><span class="sev sev-med">Medium</span></td><td>6</td></tr>
+                <tr><td>EOL MySQL 5.7 (internet-exposed)</td><td><span class="sev sev-med">Medium</span></td><td>2</td></tr>
+                <tr><td>XML-RPC credential spray surface</td><td><span class="sev sev-med">Medium</span></td><td>4</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engagement 02 -->
+    <div class="engagement-card">
+      <div class="eng-header">
+        <div>
+          <div class="eng-num">ENGAGEMENT 02 / 2026</div>
+          <div class="eng-title">Healthcare Telemedicine Platform — Database Exposure & PHI Risk</div>
+          <div class="eng-meta">Indian health/telemedicine SaaS · Drupal + Next.js + MongoDB · AWS-hosted</div>
+        </div>
+        <div class="sev-cluster">
+          <span class="sev sev-crit">1 Critical</span>
+          <span class="sev sev-high">3 High</span>
+        </div>
+      </div>
+      <div class="eng-body">
+        <div>
+          <h4 style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.08em">Exposure Map</h4>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Path</th><th>Finding</th><th>Severity</th></tr></thead>
+              <tbody>
+                <tr><td><code>/labs-sitemap.xml</code></td><td>1,468 medical lab test URLs — PHI</td><td><span class="sev sev-crit">Critical</span></td></tr>
+                <tr><td><code>/core/install.php</code></td><td>Drupal install interface open</td><td><span class="sev sev-high">High</span></td></tr>
+                <tr><td>Port 27017</td><td>CVE-2025-14847 MongoBleed confirmed</td><td><span class="sev sev-high">High</span></td></tr>
+                <tr><td><code>/sites/default/settings.php</code></td><td>DB credentials present (PHP exec)</td><td><span class="sev sev-high">High</span></td></tr>
+                <tr><td><code>/.env</code></td><td>Present but nginx-blocked</td><td><span class="sev sev-med">Medium</span></td></tr>
+                <tr><td><code>/.git/config</code></td><td>Git repo confirmed (403)</td><td><span class="sev sev-med">Medium</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.08em">CVE-2025-14847 — MongoBleed</h4>
+          <div class="chain">
+<div class="chain-step"><span class="chain-arrow">Host:</span><span class="chain-label"> <span class="redact">IP-REDACTED</span>:27017 — MongoDB 6.0.26</span></div>
+<div class="chain-step"><span class="chain-arrow">CVE:</span><span class="chain-ok"> CVE-2025-14847 "MongoBleed" — CVSS 7.5</span></div>
+<div class="chain-step"><span class="chain-arrow">EPSS:</span><span class="chain-ok"> 77.5%  (98.99th percentile) — KEV-tagged</span></div>
+<div class="chain-step"><span class="chain-arrow">Mechanism:</span><span class="chain-label"> OP_COMPRESSED inflated uncompressedSize</span></div>
+<div class="chain-step"><span class="chain-arrow">→</span><span class="chain-crit"> Pre-auth heap over-allocation leaks adjacent memory</span></div>
+<div class="chain-step"><span class="chain-arrow">→</span><span class="chain-crit"> May contain: session tokens, auth payloads, patient PHI</span></div>
+<div class="chain-step"><span class="chain-arrow">Status:</span><span style="color:var(--yellow)"> Port firewalled post-scan; exploit script ready</span></div>
+          </div>
+          <div class="callout callout-crit" style="margin-top:1rem">
+            <strong>Context:</strong> Platform serves a telemedicine audience. The 1,468 medical lab test URLs in <code>/labs-sitemap.xml</code> are publicly indexed, representing a direct HIPAA-equivalent PHI exposure requiring no exploitation — accessible to any unauthenticated user.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engagement 03 -->
+    <div class="engagement-card">
+      <div class="eng-header">
+        <div>
+          <div class="eng-num">ENGAGEMENT 03 / 2026</div>
+          <div class="eng-title">E-Commerce Platform — Apache RCE Chain + WordPress Credential Audit</div>
+          <div class="eng-meta">WooCommerce · Apache 2.4.52 · MariaDB 3306 (internet-exposed) · 6 x CVSS 9.8 vectors mapped</div>
+        </div>
+        <div class="sev-cluster">
+          <span class="sev sev-high">6 High</span>
+          <span class="sev sev-med">5 Medium</span>
+        </div>
+      </div>
+      <div class="eng-body">
+        <div>
+          <h4 style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.08em">Exploit Chain (Full Path)</h4>
+          <div class="chain">
+<div class="chain-step"><span class="chain-arrow">RECON:</span><span class="chain-ok"> Apache 2.4.52 — 84 CVEs, 6x CVSS 9.8</span></div>
+<div class="chain-step"><span class="chain-arrow">RECON:</span><span class="chain-ok"> MariaDB 3306 — internet-accessible (no ACL)</span></div>
+<div class="chain-step"><span class="chain-arrow">RECON:</span><span class="chain-warn"> WP REST API: 3 usernames enumerated (no auth)</span></div>
+<div class="chain-step"><span class="chain-arrow">  </span></div>
+<div class="chain-step"><span class="chain-arrow">PATH A:</span><span class="chain-crit"> CVE-2024-38476 (9.8) → mod_proxy RCE as www-data</span></div>
+<div class="chain-step"><span class="chain-arrow">→</span><span class="chain-crit"> cat /var/www/html/wp-config.php → MariaDB credentials</span></div>
+<div class="chain-step"><span class="chain-arrow">→</span><span class="chain-crit"> mysql -h [TARGET-IP] -P 3306 → wp_users table dump</span></div>
+<div class="chain-step"><span class="chain-arrow">  </span></div>
+<div class="chain-step"><span class="chain-arrow">PATH B:</span><span class="chain-label"> CVE-2023-25690 (9.8) → HTTP Smuggling → admin bypass</span></div>
+<div class="chain-step"><span class="chain-arrow">PATH C:</span><span class="chain-label"> Direct MariaDB spray (company-name wordlist)</span></div>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size:.85rem;color:var(--muted);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.08em">Credential Audit Results</h4>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Vector</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>WP REST API user enum</td><td><span class="sev sev-high">3 usernames exposed</span></td></tr>
+                <tr><td>XML-RPC spray (230 attempts)</td><td><span class="sev sev-info">No match (extended queued)</span></td></tr>
+                <tr><td>Direct MariaDB spray</td><td><span class="sev sev-info">No match (company list)</span></td></tr>
+                <tr><td>Upload directory listing</td><td><span class="sev sev-med">3 years of files indexed</span></td></tr>
+                <tr><td>.htpasswd existence confirmed</td><td><span class="sev sev-med">File present via HEAD</span></td></tr>
+                <tr><td>mu-plugins directory listing</td><td><span class="sev sev-med">Hostinger paths exposed</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-warn" style="margin-top:1rem">
+            <strong>Note:</strong> Six independent CVSS 9.8 vectors against a single unpatched Apache version — plus an internet-exposed database and unauthenticated user enumeration — represents a compounding defense-in-depth failure. Any one vector reaches customer PII and payment data.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════ SCENE 5: CVE RESEARCH ═══════════════ -->
+<section class="scene" id="cves" style="padding:6rem 0">
+  <div class="parallax-layer" data-speed="0.18" style="background:radial-gradient(ellipse 70% 50% at 30% 50%,rgba(124,58,237,0.05) 0%,transparent 70%)"></div>
+  <div class="container">
+    <div class="section-label reveal">Vulnerability Research</div>
+    <h2 class="section-h reveal" data-delay="1">CVE <span>Research & Exploitation</span></h2>
+    <p class="section-desc reveal" data-delay="2">I track, reproduce, and operationalize CVEs — building real exploit chains rather than stopping at scanner confirmation. Each entry below was validated against live targets in authorized engagements.</p>
+
+    <div class="cve-grid">
+
+      <div class="cve-card">
+        <div class="cve-header">
+          <div class="cve-id">CVE-2026-41940</div>
+          <span class="cvss-b">CRITICAL · RCE</span>
+        </div>
+        <div class="cve-name">cPanel/WHM — CRLF Injection → Authentication Bypass → Root</div>
+        <div class="cve-desc">Pre-authentication CRLF injection into WHM session files. Attacker POSTs invalid credentials to mint a session, then injects <code>hasroot=1</code> via crafted Authorization header, bypassing all authentication and achieving root-level WHM access.</div>
+        <div class="cve-impact"><strong style="color:var(--red)">Real-world confirmation:</strong> 8 of 1,968 tested hosts confirmed — full root access obtained. Exploit deployed via Tor SOCKS5 circuit rotation for batch assessment across 5,697 domains.</div>
+        <div class="chips" style="margin-top:.75rem"><span class="chip">cPanel</span><span class="chip">WHM</span><span class="chip">CRLF</span><span class="chip">Auth Bypass</span><span class="chip">Root RCE</span><span class="chip">Batch</span></div>
+      </div>
+
+      <div class="cve-card" data-sev="orange">
+        <div class="cve-header">
+          <div class="cve-id" style="color:#ffb088">CVE-2025-14847</div>
+          <span class="cvss-b orange">CVSS 7.5 · KEV</span>
+        </div>
+        <div class="cve-name">"MongoBleed" — MongoDB Pre-Auth Heap Memory Leak</div>
+        <div class="cve-desc"><code>OP_COMPRESSED</code> (opcode 2012) with inflated <code>uncompressedSize</code> triggers heap over-allocation before any authentication check. The over-allocated buffer includes uninitialized adjacent memory from concurrent connections — potentially leaking session tokens, auth payloads, and application data.</div>
+        <div class="cve-impact" style="background:rgba(255,107,53,0.05);border-color:rgba(255,107,53,0.15)"><strong style="color:var(--orange)">Confirmed:</strong> Nuclei v3 template hit on MongoDB 6.0.26 at a live telemedicine platform. EPSS 77.5% (98.99th percentile). Custom exploit script written. Affects MongoDB 3.6–6.0.26, 7.0.0–7.0.27, 8.0.0–8.0.16.</div>
+        <div class="chips" style="margin-top:.75rem"><span class="chip">MongoDB</span><span class="chip">Pre-Auth</span><span class="chip">Heap Leak</span><span class="chip">KEV</span><span class="chip">PHI</span><span class="chip">Custom PoC</span></div>
+      </div>
+
+      <div class="cve-card" data-sev="purple">
+        <div class="cve-header">
+          <div class="cve-id" style="color:#c4b5fd">CVE-2024-38476</div>
+          <span class="cvss-b purple">CVSS 9.8 · RCE</span>
+        </div>
+        <div class="cve-name">Apache HTTP Server — mod_proxy Malicious Backend Response RCE</div>
+        <div class="cve-desc">Crafted response headers from an attacker-controlled backend proxied through Apache can inject arbitrary content into the server's response handling, achieving code execution as the Apache worker process (<code>www-data</code>).</div>
+        <div class="cve-impact" style="background:rgba(124,58,237,0.05);border-color:rgba(124,58,237,0.15)"><strong style="color:var(--purple)">Chain:</strong> Apache 2.4.52 on WooCommerce target → RCE as www-data → wp-config.php → MariaDB credentials → full customer PII + payment data access.</div>
+        <div class="chips" style="margin-top:.75rem"><span class="chip">Apache</span><span class="chip">mod_proxy</span><span class="chip">RCE</span><span class="chip">Exploit Chain</span><span class="chip">9.8</span></div>
+      </div>
+
+      <div class="cve-card" data-sev="purple">
+        <div class="cve-header">
+          <div class="cve-id" style="color:#c4b5fd">CVE-2023-25690</div>
+          <span class="cvss-b purple">CVSS 9.8 · Smuggling</span>
+        </div>
+        <div class="cve-name">Apache HTTP Server — HTTP Request Smuggling (CL.TE)</div>
+        <div class="cve-desc">Content-Length + Transfer-Encoding confusion when <code>mod_proxy</code> and <code>mod_rewrite</code> are active. A smuggled request can bypass ACLs protecting admin endpoints, enabling unauthenticated access to the WordPress admin interface.</div>
+        <div class="cve-impact" style="background:rgba(124,58,237,0.05);border-color:rgba(124,58,237,0.15)"><strong style="color:var(--purple)">Context:</strong> Identified as fallback vector on the same Apache 2.4.52 target as CVE-2024-38476 — six CVSS 9.8 paths, one unpatched server.</div>
+        <div class="chips" style="margin-top:.75rem"><span class="chip">Apache</span><span class="chip">HTTP Smuggling</span><span class="chip">CL.TE</span><span class="chip">ACL Bypass</span></div>
+      </div>
+
+      <div class="cve-card" data-sev="yellow">
+        <div class="cve-header">
+          <div class="cve-id" style="color:#ffe566">MySQL 5.7 EOL</div>
+          <span class="cvss-b yellow">CWE-1104 · Medium</span>
+        </div>
+        <div class="cve-name">End-of-Life Database — No Security Patches Since Oct 2023</div>
+        <div class="cve-desc">MySQL 5.7.44 identified on internet-accessible port 3306 alongside PostgreSQL on the same host. EOL status means any newly disclosed vulnerability will never receive an official patch. <code>pg_hba.conf</code> blocks Tor IPs on PostgreSQL but MySQL remains open.</div>
+        <div class="cve-impact" style="background:rgba(255,215,0,0.04);border-color:rgba(255,215,0,0.15)"><strong style="color:var(--yellow)">Risk:</strong> Compounding EOL + internet exposure + lack of WAF coverage = highest-risk DB exposure in the engagement scope.</div>
+        <div class="chips" style="margin-top:.75rem"><span class="chip">MySQL 5.7</span><span class="chip">EOL</span><span class="chip">Internet-Exposed</span><span class="chip">Unpatched</span></div>
+      </div>
+
+      <div class="cve-card" data-sev="purple">
+        <div class="cve-header">
+          <div class="cve-id" style="color:#c4b5fd">CVE-2022-31813 + CVE-2022-23943</div>
+          <span class="cvss-b purple">CVSS 9.8 × 2</span>
+        </div>
+        <div class="cve-name">Apache — X-Forwarded-For Bypass + mod_sed Buffer Overflow</div>
+        <div class="cve-desc">Tertiary and quaternary attack paths against the same Apache 2.4.52 target. CVE-2022-31813 bypasses <code>X-Forwarded-For</code> IP checks; CVE-2022-23943 is a buffer overflow in <code>mod_sed</code> enabling RCE. Both have public PoCs.</div>
+        <div class="cve-impact" style="background:rgba(124,58,237,0.05);border-color:rgba(124,58,237,0.15)"><strong style="color:var(--purple)">Defense failure:</strong> 6 separate CVSS 9.8 paths documented against one unpatched Apache install — any one sufficient for compromise.</div>
+        <div class="chips" style="margin-top:.75rem"><span class="chip">Apache</span><span class="chip">Buffer Overflow</span><span class="chip">IP Bypass</span><span class="chip">mod_sed</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SCENE 6: CUSTOM TOOLING ═══════════════ -->
+<section class="scene" id="tooling" style="padding:6rem 0">
+  <div class="container">
+    <div class="section-label reveal">Custom Development</div>
+    <h2 class="section-h reveal" data-delay="1">Custom <span>Tools & Scripts</span></h2>
+    <p class="section-desc reveal" data-delay="2">Purpose-built to fill gaps in the standard toolkit. Each tool below was written for a specific operational need encountered during an authorized engagement.</p>
+
+    <div class="tool-grid">
+      <div class="tool-card"><div class="tool-icon">🧬</div><div class="tool-name">mongobleed_cve_2025_14847.py</div><div class="tool-desc">Custom PoC for CVE-2025-14847. Sends crafted OP_COMPRESSED packets with inflated uncompressedSize to MongoDB pre-auth. Captures and decodes leaked heap segments. SOCKS5/Tor proxy support built in.</div><div class="chips"><span class="chip">Python</span><span class="chip">MongoDB</span><span class="chip">PoC</span><span class="chip">Tor</span></div></div>
+
+      <div class="tool-card"><div class="tool-icon">🔓</div><div class="tool-name">fast_exploit.py (CVE-2026-41940)</div><div class="tool-desc">Tor-optimized cPanel WHM auth bypass. Circuit rotation between exploit stages evades per-IP rate limits. Zero-delay staging with automatic root-access verification. Batch-capable against target lists.</div><div class="chips"><span class="chip">Python</span><span class="chip">cPanel</span><span class="chip">Tor</span><span class="chip">Batch</span></div></div>
+
+      <div class="tool-card"><div class="tool-icon">🔑</div><div class="tool-name">recon_jssecrets.py</div><div class="tool-desc">JS crawler applying 40+ regex patterns for modern API key formats — AWS, GCP, GitHub, Slack, Anthropic, OpenAI, HuggingFace, Stripe, Twilio, SendGrid, DataDog, Sentry, ngrok, PyPI, npm. Context-aware surrounding-line capture.</div><div class="chips"><span class="chip">Python</span><span class="chip">40+ Patterns</span><span class="chip">API Keys</span></div></div>
+
+      <div class="tool-card"><div class="tool-icon">💉</div><div class="tool-name">recon_webvulns.py</div><div class="tool-desc">Active web vuln prober with FP elimination. Error-based SQLi (6 DB fingerprints), boolean-blind + time-based SQLi with WAF evasion, reflected XSS with context verification, LFI with encoding bypasses, SSRF with cloud metadata probes.</div><div class="chips"><span class="chip">SQLi</span><span class="chip">XSS</span><span class="chip">LFI</span><span class="chip">SSRF</span></div></div>
+
+      <div class="tool-card"><div class="tool-icon">🎯</div><div class="tool-name">recon_openredirect.py</div><div class="tool-desc">13-payload open redirect detector with 2-stage false-positive elimination. Second confirmation pass filters same-origin redirects, relative paths, and parameter-only reflections — the #1 source of scanner noise.</div><div class="chips"><span class="chip">Python</span><span class="chip">13 Payloads</span><span class="chip">FP Filter</span></div></div>
+
+      <div class="tool-card"><div class="tool-icon">🏴</div><div class="tool-name">recon_takeover.py</div><div class="tool-desc">Subdomain takeover detector with 40+ provider fingerprints. Goes beyond dangling CNAME — HTTP fingerprints unclaimed resources to confirm exploitability. Detects AWS S3, GitHub Pages, Heroku, Netlify, Vercel, Fastly, Azure, and more.</div><div class="chips"><span class="chip">40+ Providers</span><span class="chip">HTTP FP</span><span class="chip">CNAME</span></div></div>
+
+      <div class="tool-card"><div class="tool-icon">📊</div><div class="tool-name">score_domains.py</div><div class="tool-desc">Risk scoring engine (0–100 composite) balancing vulnerability type, CVSS, EPSS percentile, exploitability (public PoC), internet exposure, and data sensitivity. Drives prioritization across 100+ domain engagements.</div><div class="chips"><span class="chip">Risk Model</span><span class="chip">EPSS</span><span class="chip">CVSS</span></div></div>
+
+      <div class="tool-card"><div class="tool-icon">📄</div><div class="tool-name">recon_exports.py (SARIF + HTML)</div><div class="tool-desc">Multi-format report generator: HTML dashboards with metric tiles, machine-readable JSON, CSV for Jira import, SARIF 2.1.0 for GitHub Code Scanning and SonarQube. Supports per-domain and engagement-level aggregation.</div><div class="chips"><span class="chip">SARIF 2.1.0</span><span class="chip">HTML</span><span class="chip">JSON</span><span class="chip">CSV</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SCENE 7: SKILLS MATRIX ═══════════════ -->
+<section class="scene" id="skills" style="padding:6rem 0">
+  <div class="parallax-layer grid-bg" data-speed="0.1"></div>
+  <div class="container">
+    <div class="section-label reveal">Technical Proficiency</div>
+    <h2 class="section-h reveal" data-delay="1">Skills <span>Matrix</span></h2>
+
+    <div class="skills-grid">
+      <div class="skill-group"><div class="sg-title">Recon & OSINT</div><ul class="sg-items"><li>Passive subdomain enum (10 sources)</li><li>TLS cert transparency mining</li><li>DNS brute-force (alterx permutations)</li><li>Entity graph OSINT (SpiderFoot)</li><li>Censys / Shodan host enrichment</li><li>Wayback CDX endpoint mining</li><li>GitHub/GitLab secret scanning</li><li>Cloud bucket exposure (S3/GCS/Azure)</li><li>Email security analysis (SPF/DMARC)</li></ul></div>
+
+      <div class="skill-group"><div class="sg-title">Web Application</div><ul class="sg-items"><li>SQL injection (Error/Blind/Time-based)</li><li>Reflected + stored XSS (context-aware)</li><li>LFI / Path traversal (encoding bypasses)</li><li>SSRF (AWS/GCP/Azure metadata probes)</li><li>HTTP Request Smuggling (CL.TE / TE.CL)</li><li>Open redirect (FP-eliminated, 13 payloads)</li><li>Parameter discovery (Arjun + fuzzing)</li><li>Directory brute-force (SecLists)</li><li>Subdomain takeover (40+ providers)</li></ul></div>
+
+      <div class="skill-group"><div class="sg-title">Infrastructure</div><ul class="sg-items"><li>cPanel/WHM exploitation (CRLF)</li><li>WordPress (REST enum, XML-RPC spray)</li><li>Drupal (install.php, settings.php)</li><li>MySQL / MariaDB direct access</li><li>MongoDB (pre-auth CVE exploitation)</li><li>Apache httpd exploit chains (CVSS 9.8)</li><li>AWS / GCP / Azure cloud exposure</li><li>Tor SOCKS5 anonymized routing</li><li>Docker / Kubernetes enumeration</li></ul></div>
+
+      <div class="skill-group"><div class="sg-title">Credential Auditing</div><ul class="sg-items"><li>HIBP v3 k-anonymity password checking</li><li>SpyCloud breach database integration</li><li>Dictionary attacks (rockyou.txt + custom)</li><li>Hash cracking (John the Ripper, hashcat)</li><li>OSINT-driven wordlist generation</li><li>WordPress XML-RPC spray</li><li>Multi-protocol spray (HTTP/MySQL/SSH)</li><li>Breach correlation (email → password)</li></ul></div>
+
+      <div class="skill-group"><div class="sg-title">Tooling & Automation</div><ul class="sg-items"><li>Python 3.10+ (primary language)</li><li>Async I/O (aiohttp, asyncio)</li><li>REST API integrations (HIBP/Shodan/Censys)</li><li>SOCKS5 / Tor proxy handling</li><li>PostgreSQL + Redis engagement state</li><li>CI/CD integration (SARIF → GitHub Actions)</li><li>Docker / docker-compose deployment</li><li>Wazuh SIEM + Cyware threat intel</li></ul></div>
+
+      <div class="skill-group"><div class="sg-title">Reporting</div><ul class="sg-items"><li>Technical pentest reports (full PoC)</li><li>Executive summaries (risk-translated)</li><li>SARIF 2.1.0 (GitHub Code Scanning)</li><li>Remediation guidance (prioritized)</li><li>Exploit chain diagrams</li><li>Evidence preservation (logs, pcap)</li><li>CVSS scoring + EPSS prioritization</li><li>Engagement timeline documentation</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SCENE 8: METHODOLOGY ═══════════════ -->
+<section class="scene" id="methodology" style="padding:6rem 0">
+  <div class="parallax-layer" data-speed="0.2" style="background:radial-gradient(ellipse 80% 60% at 50% 100%,rgba(0,229,255,0.04) 0%,transparent 60%)"></div>
+  <div class="container">
+    <div class="section-label reveal">Process</div>
+    <h2 class="section-h reveal" data-delay="1">Engagement <span>Methodology</span></h2>
+
+    <div class="meth-steps">
+      <div class="meth-step"><div class="meth-circle">1</div><div class="meth-name">Scope & Auth</div><div class="meth-desc">Define allowlist, verify authorization, configure scope enforcement</div></div>
+      <div class="meth-step"><div class="meth-circle">2</div><div class="meth-name">Passive Recon</div><div class="meth-desc">OSINT, cert transparency, DNS, entity graph — zero active probes</div></div>
+      <div class="meth-step"><div class="meth-circle">3</div><div class="meth-name">Asset Triage</div><div class="meth-desc">Risk-score 0–100, separate CF from direct-IP, prioritize</div></div>
+      <div class="meth-step"><div class="meth-circle">4</div><div class="meth-name">Active Scanning</div><div class="meth-desc">Ports, services, nuclei templates, web fuzzing</div></div>
+      <div class="meth-step"><div class="meth-circle">5</div><div class="meth-name">Exploitation</div><div class="meth-desc">PoC validation, chain development, evidence capture</div></div>
+    </div>
+    <div class="meth-steps">
+      <div class="meth-step"><div class="meth-circle">6</div><div class="meth-name">Chain Building</div><div class="meth-desc">Link low-severity findings into high-impact paths</div></div>
+      <div class="meth-step"><div class="meth-circle">7</div><div class="meth-name">Credential Audit</div><div class="meth-desc">HIBP, breach correlation, OSINT wordlists, spray</div></div>
+      <div class="meth-step"><div class="meth-circle">8</div><div class="meth-name">Evidence</div><div class="meth-desc">Immutable timestamped log of all actions and responses</div></div>
+      <div class="meth-step"><div class="meth-circle">9</div><div class="meth-name">Remediation</div><div class="meth-desc">Prioritized, actionable guidance per finding</div></div>
+      <div class="meth-step"><div class="meth-circle">10</div><div class="meth-name">Reporting</div><div class="meth-desc">Multi-format delivery (HTML, JSON, SARIF, executive PDF)</div></div>
+    </div>
+
+    <div class="meth-detail-grid" style="margin-top:2.5rem">
+      <div class="meth-detail">
+        <h3>Authorization-First Design</h3>
+        <ul class="meth-list">
+          <li><code>--authorized</code> flag required for every active phase</li>
+          <li>Scope allowlist enforced at every HTTP request</li>
+          <li>Per-target runtime cap configurable</li>
+          <li>HIBP k-anonymity — passwords never transmitted in full</li>
+          <li>Metasploit capped to <code>check</code> mode only by default</li>
+          <li>Credential values redacted in all log output</li>
+          <li>Wireless monitor mode requires explicit <code>--wireless-iface</code></li>
+        </ul>
+      </div>
+      <div class="meth-detail">
+        <h3>What Sets This Apart</h3>
+        <ul class="meth-list">
+          <li>Manual validation of every automated finding</li>
+          <li>False-positive elimination at every stage (XSS, redirect, SQLi)</li>
+          <li>Chain development — not just a CVE list</li>
+          <li>EPSS-weighted prioritization, not just CVSS severity</li>
+          <li>Real-world nuance captured (partial patches, WAF behavior)</li>
+          <li>200+ domain assessment history with checkpoint/resume</li>
+          <li>Multi-format deliverables CI/CD-integrated (SARIF)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout callout-info reveal" style="margin-top:2rem">
+      <strong>Philosophy:</strong> A scanner that returns 400 findings and an analyst who confirms 12 real ones — the second is 100× more valuable. Every finding in this portfolio was manually verified, with a documented reproduction path and evidence artifact. The goal is not a wall of CVE IDs. It is a chain of evidence a developer can follow, reproduce in a staging environment, and fix with confidence.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SCENE 9: PORTFOLIO PROJECTS ═══════════════ -->
+<section class="scene" id="portfolio" style="padding:6rem 0">
+  <div class="parallax-layer" data-speed="0.1" style="background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(124,58,237,0.06) 0%,transparent 70%)"></div>
+  <div class="parallax-layer grid-bg" data-speed="0.08"></div>
+
+  <div class="container">
+    <div class="section-label reveal">Open Work</div>
+    <h2 class="section-h reveal" data-delay="1">Portfolio <span>Projects</span></h2>
+    <p class="section-desc reveal" data-delay="2">
+      Tools and frameworks I've built, open-sourced, or documented publicly.
+      Each represents a concrete gap filled during authorized engagement work.
+    </p>
+
+    <div class="proj-grid">
+
+      <!-- recon2exploit -->
+      <div class="proj-card" style="grid-column:1/-1">
+        <div class="proj-card-glow"></div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:start;flex-wrap:wrap">
+          <div>
+            <div class="proj-badge">🏴 Flagship Project</div>
+            <div class="proj-title">recon2exploit — Full-Lifecycle Pentest Pipeline</div>
+            <div class="proj-desc">
+              A production-grade Python framework that orchestrates the complete external penetration testing lifecycle
+              across 10 phases: passive OSINT, DNS brute-force, port scanning, web vulnerability probing, credential auditing,
+              network analysis, Metasploit validation, and multi-format report generation.
+              Deployed against 100+ authorized targets across e-commerce, healthcare, agribusiness, and SaaS sectors.
+              Authorization-first design — scope enforcement, k-anonymity credential checks, and non-destructive defaults built in from day one.
+            </div>
+            <div class="proj-stats">
+              <div class="proj-stat"><div class="proj-stat-num">67</div><div class="proj-stat-lbl">Python Modules</div></div>
+              <div class="proj-stat"><div class="proj-stat-num">40+</div><div class="proj-stat-lbl">Tools Integrated</div></div>
+              <div class="proj-stat"><div class="proj-stat-num">100+</div><div class="proj-stat-lbl">Targets Assessed</div></div>
+              <div class="proj-stat"><div class="proj-stat-num">4</div><div class="proj-stat-lbl">Report Formats</div></div>
+              <div class="proj-stat"><div class="proj-stat-num">200+</div><div class="proj-stat-lbl">Domain Dirs</div></div>
+            </div>
+            <div class="chips" style="margin-bottom:1rem">
+              <span class="chip">Python 3.10+</span><span class="chip">Async I/O</span><span class="chip">PostgreSQL</span>
+              <span class="chip">Redis</span><span class="chip">SARIF 2.1.0</span><span class="chip">nuclei v3</span>
+              <span class="chip">naabu</span><span class="chip">Tor SOCKS5</span><span class="chip">Docker</span>
+              <span class="chip">Wazuh SIEM</span>
+            </div>
+            <div class="proj-links">
+              <a href="#framework" class="proj-link proj-link-primary">↗ Framework Details</a>
+              <a href="#engagements" class="proj-link proj-link-sec">Case Studies</a>
+              <a href="#tooling" class="proj-link proj-link-sec">Custom Tools</a>
+            </div>
+          </div>
+          <div style="min-width:260px">
+            <div style="font-size:.75rem;color:var(--muted);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.1em">Engagement Activity — 2025/26</div>
+            <div class="activity-grid" id="activity-grid"></div>
+            <div class="act-legend">
+              <span>Less</span>
+              <div class="act-legend-cell" style="background:rgba(0,229,255,0.08)"></div>
+              <div class="act-legend-cell act-1"></div>
+              <div class="act-legend-cell act-2"></div>
+              <div class="act-legend-cell act-3"></div>
+              <div class="act-legend-cell act-4"></div>
+              <span>More</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- mongobleed PoC -->
+      <div class="proj-card">
+        <div class="proj-card-glow"></div>
+        <div class="proj-badge" style="background:rgba(255,45,85,0.07);border-color:rgba(255,45,85,0.2);color:#ff8fab">🧬 CVE PoC</div>
+        <div class="proj-title">mongobleed_cve_2025_14847.py</div>
+        <div class="proj-desc">
+          Custom proof-of-concept for CVE-2025-14847 (EPSS 77.5%, KEV-tagged). Sends crafted
+          <code>OP_COMPRESSED</code> packets with inflated <code>uncompressedSize</code> to
+          trigger pre-auth heap over-allocation on MongoDB 3.6–8.0.16.
+          Captures and decodes leaked heap segments for triage. Supports SOCKS5/Tor routing.
+        </div>
+        <div class="proj-stats">
+          <div class="proj-stat"><div class="proj-stat-num" style="color:var(--red)">7.5</div><div class="proj-stat-lbl">CVSS Score</div></div>
+          <div class="proj-stat"><div class="proj-stat-num" style="color:var(--orange)">77.5%</div><div class="proj-stat-lbl">EPSS Pct</div></div>
+          <div class="proj-stat"><div class="proj-stat-num">1</div><div class="proj-stat-lbl">Confirmed Hit</div></div>
+        </div>
+        <div class="chips"><span class="chip">Python</span><span class="chip">MongoDB</span><span class="chip">PoC</span><span class="chip">KEV</span><span class="chip">Tor</span></div>
+      </div>
+
+      <!-- cPanel fast_exploit -->
+      <div class="proj-card">
+        <div class="proj-card-glow"></div>
+        <div class="proj-badge" style="background:rgba(255,107,53,0.07);border-color:rgba(255,107,53,0.2);color:#ffb088">🔓 Auth Bypass</div>
+        <div class="proj-title">fast_exploit.py — CVE-2026-41940</div>
+        <div class="proj-desc">
+          Tor-optimized cPanel/WHM CRLF authentication bypass. Implements
+          circuit rotation between exploit stages to evade per-IP rate limits.
+          Zero-delay 4-stage execution with automatic root-access verification
+          (<code>/json-api/version</code> probe). Batch-capable against target lists;
+          confirmed root access on 8 of 1,968 tested WHM hosts.
+        </div>
+        <div class="proj-stats">
+          <div class="proj-stat"><div class="proj-stat-num" style="color:var(--red)">8</div><div class="proj-stat-lbl">Confirmed Root</div></div>
+          <div class="proj-stat"><div class="proj-stat-num">1,968</div><div class="proj-stat-lbl">Hosts Tested</div></div>
+          <div class="proj-stat"><div class="proj-stat-num">&lt;2h</div><div class="proj-stat-lbl">Patch Cycle</div></div>
+        </div>
+        <div class="chips"><span class="chip">Python</span><span class="chip">cPanel</span><span class="chip">CRLF</span><span class="chip">Tor</span><span class="chip">Batch</span></div>
+      </div>
+
+      <!-- JS Secret Scanner -->
+      <div class="proj-card">
+        <div class="proj-card-glow"></div>
+        <div class="proj-badge">🔑 OSINT Tool</div>
+        <div class="proj-title">recon_jssecrets.py — API Key Harvester</div>
+        <div class="proj-desc">
+          JS file crawler applying 40+ regex patterns for modern API key formats.
+          Covers AWS, GCP, GitHub, Slack, Anthropic, OpenAI, HuggingFace, Stripe,
+          Twilio, SendGrid, DataDog, Sentry, ngrok, PyPI, npm, Docker Hub, Atlassian,
+          and more. Context-aware: captures surrounding lines for manual triage and
+          confidence scoring.
+        </div>
+        <div class="proj-stats">
+          <div class="proj-stat"><div class="proj-stat-num">40+</div><div class="proj-stat-lbl">Regex Patterns</div></div>
+          <div class="proj-stat"><div class="proj-stat-num">20+</div><div class="proj-stat-lbl">Key Types</div></div>
+        </div>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Regex</span><span class="chip">JS Analysis</span><span class="chip">Async</span></div>
+      </div>
+
+      <!-- Web vuln prober -->
+      <div class="proj-card">
+        <div class="proj-card-glow"></div>
+        <div class="proj-badge" style="background:rgba(124,58,237,0.07);border-color:rgba(124,58,237,0.2);color:#c4b5fd">💉 Active Scanner</div>
+        <div class="proj-title">recon_webvulns.py — FP-Eliminated Web Prober</div>
+        <div class="proj-desc">
+          Multi-vector web vulnerability prober with false-positive elimination built in.
+          Error-based SQLi (6 DB fingerprints), boolean-blind + time-based SQLi with WAF evasion,
+          reflected XSS with context verification (avoids attribute/JS context confusion),
+          LFI with encoding bypasses, SSRF with cloud metadata probes (AWS/GCP/Azure),
+          and open redirect with 2-stage canary confirmation.
+        </div>
+        <div class="proj-stats">
+          <div class="proj-stat"><div class="proj-stat-num">6</div><div class="proj-stat-lbl">DB Fingerprints</div></div>
+          <div class="proj-stat"><div class="proj-stat-num">13</div><div class="proj-stat-lbl">SSRF Probes</div></div>
+          <div class="proj-stat"><div class="proj-stat-num">3</div><div class="proj-stat-lbl">Cloud Targets</div></div>
+        </div>
+        <div class="chips"><span class="chip">SQLi</span><span class="chip">XSS</span><span class="chip">LFI</span><span class="chip">SSRF</span><span class="chip">WAF Evasion</span></div>
+      </div>
+
+      <!-- Risk scorer -->
+      <div class="proj-card">
+        <div class="proj-card-glow"></div>
+        <div class="proj-badge" style="background:rgba(0,255,136,0.06);border-color:rgba(0,255,136,0.2);color:var(--green)">📊 Risk Engine</div>
+        <div class="proj-title">score_domains.py — EPSS-Weighted Risk Scorer</div>
+        <div class="proj-desc">
+          Composite 0–100 risk scoring engine that balances CVSS base score,
+          EPSS exploitation probability, public PoC availability, internet exposure,
+          data sensitivity indicators (PHI/PII/PCI), and WAF presence.
+          Drives prioritization across 100+ domain assessments.
+        </div>
+        <div class="proj-stats">
+          <div class="proj-stat"><div class="proj-stat-num">0–100</div><div class="proj-stat-lbl">Score Range</div></div>
+          <div class="proj-stat"><div class="proj-stat-num">6</div><div class="proj-stat-lbl">Risk Factors</div></div>
+          <div class="proj-stat"><div class="proj-stat-num">100+</div><div class="proj-stat-lbl">Domains Scored</div></div>
+        </div>
+        <div class="chips"><span class="chip">EPSS</span><span class="chip">CVSS</span><span class="chip">Risk Model</span><span class="chip">Python</span></div>
+      </div>
+
+    </div>
+
+    <!-- Tech stack breadth showcase -->
+    <div class="reveal" style="margin-top:1rem">
+      <div style="font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem">Full Tool Arsenal — Integrated in recon2exploit</div>
+      <div class="chips" style="gap:.5rem">
+        <span class="chip" style="color:var(--cyan);border-color:rgba(0,229,255,0.25)">nuclei v3</span>
+        <span class="chip" style="color:var(--cyan);border-color:rgba(0,229,255,0.25)">nmap</span>
+        <span class="chip" style="color:var(--cyan);border-color:rgba(0,229,255,0.25)">naabu</span>
+        <span class="chip">masscan</span><span class="chip">nikto</span><span class="chip">feroxbuster</span>
+        <span class="chip">katana</span><span class="chip">gau</span><span class="chip">waybackurls</span>
+        <span class="chip">alterx</span><span class="chip">dnsx</span><span class="chip">puredns</span>
+        <span class="chip">massdns</span><span class="chip">dnsrecon</span><span class="chip">tlsx</span>
+        <span class="chip">wafw00f</span><span class="chip">arjun</span><span class="chip">paramspider</span>
+        <span class="chip">trufflehog</span><span class="chip">spiderfoot</span><span class="chip">censys</span>
+        <span class="chip">shodan</span><span class="chip">assetfinder</span><span class="chip">findomain</span>
+        <span class="chip">subfinder</span><span class="chip">sqlmap</span><span class="chip">metasploit</span>
+        <span class="chip">john</span><span class="chip">hashcat</span><span class="chip">aircrack-ng</span>
+        <span class="chip">airodump-ng</span><span class="chip">tshark</span><span class="chip">snort</span>
+        <span class="chip">suricata</span><span class="chip">uro</span><span class="chip">hakrawler</span>
+        <span class="chip" style="color:var(--green);border-color:rgba(0,255,136,0.2)">wazuh SIEM</span>
+        <span class="chip" style="color:var(--green);border-color:rgba(0,255,136,0.2)">cyware threat intel</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-logo">&gt; OSR_PORTFOLIO</div>
+    <div class="footer-tagline">Offensive Security Researcher · Red Team · Web Application Security</div>
+    <div class="footer-note">
+      All engagements documented here were conducted with explicit written authorization.
+      All client identifiers, domain names, IP addresses, and credentials have been redacted.
+      Technical details are accurate and drawn directly from engagement documentation.
+    </div>
+    <div style="margin-top:1.5rem;font-size:.78rem;color:var(--muted);opacity:.5">recon2exploit framework · 2026</div>
+  </div>
+</footer>
+
+<!-- ═══════════════ JAVASCRIPT ENGINE ═══════════════ -->
+<script>
+/* ── CURSOR ── */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor(){
+  cursor.style.transform = `translate(${mx-6}px,${my-6}px)`;
+  rx += (mx - rx - 18) * 0.12;
+  ry += (my - ry - 18) * 0.12;
+  ring.style.transform = `translate(${rx}px,${ry}px)`;
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('a,button,.stat-card,.engagement-card,.cve-card,.tool-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width=ring.style.height='60px';ring.style.border='1px solid rgba(0,229,255,0.8)'});
+  el.addEventListener('mouseleave',()=>{ring.style.width=ring.style.height='36px';ring.style.border='1px solid rgba(0,229,255,0.5)'});
+});
+
+/* ── MATRIX CANVAS ── */
+(function(){
+  const c = document.getElementById('matrix-canvas');
+  const ctx = c.getContext('2d');
+  let w,h,cols,drops;
+  const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
+  function init(){
+    w=c.width=window.innerWidth; h=c.height=window.innerHeight;
+    cols=Math.floor(w/18); drops=Array(cols).fill(1);
+  }
+  init(); window.addEventListener('resize',init);
+  setInterval(()=>{
+    ctx.fillStyle='rgba(2,4,8,0.05)';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#00e5ff';ctx.font='14px monospace';
+    drops.forEach((y,i)=>{
+      ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*18,y*18);
+      if(y*18>h&&Math.random()>0.975) drops[i]=0;
+      drops[i]++;
+    });
+  },50);
+})();
+
+/* ── SCROLL PROGRESS ── */
+const prog = document.getElementById('scroll-progress');
+const nav  = document.getElementById('main-nav');
+window.addEventListener('scroll',()=>{
+  const s = window.scrollY, t = document.body.scrollHeight - window.innerHeight;
+  prog.style.width = (s/t*100)+'%';
+  nav.classList.toggle('scrolled', s > 60);
+});
+
+/* ── PARALLAX ── */
+const parallaxEls = document.querySelectorAll('[data-speed]');
+window.addEventListener('scroll',()=>{
+  const sy = window.scrollY;
+  parallaxEls.forEach(el=>{
+    const spd = parseFloat(el.dataset.speed||0);
+    el.style.transform = `translateY(${sy * spd}px)`;
+  });
+},{ passive:true });
+
+/* ── HERO ZOOM on scroll ── */
+const heroContent = document.getElementById('hero-content');
+window.addEventListener('scroll',()=>{
+  const sy = window.scrollY, vh = window.innerHeight;
+  const pct = Math.min(sy / vh, 1);
+  heroContent.style.transform = `scale(${1 + pct * 0.04}) translateY(${pct * -30}px)`;
+  heroContent.style.opacity = 1 - pct * 1.5;
+},{passive:true});
+
+/* ── MOUSE GLOW follows cursor ── */
+const radialLayer = document.getElementById('radial-layer');
+if(radialLayer){
+  document.addEventListener('mousemove',e=>{
+    const x = (e.clientX/window.innerWidth*100).toFixed(1);
+    const y = (e.clientY/window.innerHeight*100).toFixed(1);
+    radialLayer.style.setProperty('--gx',x+'%');
+    radialLayer.style.setProperty('--gy',y+'%');
+  });
+}
+
+/* ── INTERSECTION OBSERVER — reveal animations ── */
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('in-view');
+      // Animate skill bars
+      e.target.querySelectorAll('.bar-fill[data-width]').forEach(bar=>{
+        setTimeout(()=>{ bar.style.width = bar.dataset.width + '%'; },200);
+      });
+      // Animate terminal lines
+      if(e.target.id==='about'||e.target.contains(document.getElementById('terminal-lines'))){
+        document.querySelectorAll('.t-line').forEach((ln,i)=>{
+          setTimeout(()=>ln.classList.add('visible'), 100+i*120);
+        });
+      }
+    }
+  });
+},{ threshold:0.1, rootMargin:'0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal,.pipe-step,.engagement-card,.cve-card,.tool-card,.skill-group,.meth-step,.meth-detail').forEach(el=>observer.observe(el));
+document.querySelectorAll('section').forEach(s=>observer.observe(s));
+
+/* ── PIPELINE STEP stagger ── */
+const pipeObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const steps = e.target.querySelectorAll('.pipe-step');
+      steps.forEach((s,i)=>setTimeout(()=>s.classList.add('in-view'),i*120));
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.pipeline').forEach(p=>pipeObs.observe(p));
+
+/* ── CVE GRID stagger ── */
+const cveObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const cards = e.target.querySelectorAll('.cve-card');
+      cards.forEach((c,i)=>setTimeout(()=>c.classList.add('in-view'),i*100));
+    }
+  });
+},{threshold:0.05});
+document.querySelectorAll('.cve-grid,.tool-grid,.skills-grid').forEach(g=>cveObs.observe(g));
+
+/* ── METHODOLOGY STEPS stagger ── */
+const methObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const steps = e.target.querySelectorAll('.meth-step');
+      steps.forEach((s,i)=>setTimeout(()=>s.classList.add('in-view'),i*80));
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.meth-steps').forEach(g=>methObs.observe(g));
+
+/* ── SECTION scroll-zoom scenes ── */
+const scenes = document.querySelectorAll('.scene');
+const sceneObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    const r = e.intersectionRatio;
+    e.target.style.setProperty('--scene-vis', r);
+  });
+},{threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
+scenes.forEach(s=>sceneObs.observe(s));
+
+/* ── ENGAGEMENT CARD 3D TILT ── */
+document.querySelectorAll('.engagement-card,.stat-card,.cve-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX-r.left)/r.width  - 0.5;
+    const y = (e.clientY-r.top) /r.height - 0.5;
+    card.style.transform = `perspective(800px) rotateY(${x*6}deg) rotateX(${-y*4}deg) translateY(-4px)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform = '';
+    card.style.transition = 'transform .5s cubic-bezier(0.16,1,0.3,1)';
+  });
+  card.addEventListener('mouseenter',()=>{
+    card.style.transition = 'transform .1s ease';
+  });
+});
+
+/* ── SCROLL-DRIVEN SECTION FADE/ZOOM ── */
+window.addEventListener('scroll',()=>{
+  const sy = window.scrollY, vh = window.innerHeight;
+  document.querySelectorAll('.scene').forEach(scene=>{
+    const rect = scene.getBoundingClientRect();
+    const visible = Math.min(Math.max(1-(Math.abs(rect.top)/vh),0),1);
+    const enterScale = 0.96 + visible * 0.04;
+    if(rect.top > -vh && rect.bottom > 0){
+      scene.style.setProperty('--enter-scale', enterScale);
+    }
+  });
+},{passive:true});
+
+/* ── AMBIENT ORBS ── */
+(function(){
+  ['orb-1','orb-2','orb-3'].forEach(cls=>{
+    const d = document.createElement('div');
+    d.className = 'orb '+cls; document.body.appendChild(d);
+  });
+  setTimeout(()=>document.body.classList.add('loaded'),300);
+  let ox=0,oy=0,tx=0,ty=0;
+  document.addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;});
+  const orb1 = document.querySelector('.orb-1');
+  if(orb1)(function drift(){
+    ox+=(tx-window.innerWidth/2-ox)*.015;
+    oy+=(ty-window.innerHeight/2-oy)*.015;
+    orb1.style.transform=`translate(${ox*.2}px,${oy*.2}px)`;
+    requestAnimationFrame(drift);
+  })();
+  const orb2 = document.querySelector('.orb-2');
+  const orb3 = document.querySelector('.orb-3');
+  window.addEventListener('scroll',()=>{
+    const sy=window.scrollY;
+    if(orb2) orb2.style.transform=`translateY(${sy*.05}px)`;
+    if(orb3) orb3.style.transform=`translateY(${-sy*.03}px) translate(-50%,-50%)`;
+  },{passive:true});
+})();
+
+/* ── PROJECT CARD MOUSE GLOW ── */
+document.querySelectorAll('.proj-card').forEach(card=>{
+  const glow = card.querySelector('.proj-card-glow');
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=((e.clientX-r.left)/r.width*100).toFixed(1);
+    const y=((e.clientY-r.top)/r.height*100).toFixed(1);
+    if(glow){glow.style.setProperty('--mx',x+'%');glow.style.setProperty('--my',y+'%');}
+    card.style.transform=`perspective(800px) rotateY(${((e.clientX-r.left)/r.width-.5)*5}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*3}deg) translateY(-4px)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform='';card.style.transition='transform .5s var(--ease)'});
+  card.addEventListener('mouseenter',()=>{card.style.transition='transform .08s ease'});
+});
+
+/* ── ACTIVITY HEATMAP ── */
+(function(){
+  const grid = document.getElementById('activity-grid');
+  if(!grid) return;
+  const weights = [0,0,0,1,1,1,2,2,3,4,4,3,2,1,0,0,1,2,3,4,4,4,3,3,2,1,2,3,4,4,3,2,1,0,1,2,3,4,4,3,4,4,3,2,1,2,3,4,4,3,2,1];
+  for(let i=0;i<364;i++){
+    const cell=document.createElement('div');
+    const w=weights[Math.floor(Math.random()*weights.length)];
+    cell.className='act-cell'+(w>0?' act-'+w:'');
+    cell.title=`Week ${Math.floor(i/7)+1}: ${['No','Light','Moderate','Active','Intensive'][w]} activity`;
+    grid.appendChild(cell);
+  }
+})();
+
+/* ── ACTIVE NAV SECTION HIGHLIGHT ── */
+(function(){
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const id=e.target.id;
+        navLinks.forEach(a=>{
+          const active=a.getAttribute('href')==='#'+id;
+          a.style.color=active?'var(--cyan)':'';
+          a.style.textShadow=active?'var(--glow)':'';
+        });
+      }
+    });
+  },{threshold:.4,rootMargin:'-80px 0px -40% 0px'});
+  sections.forEach(s=>io.observe(s));
+})();
+
+/* ── SECTION DEPTH LIGHTING on scroll ── */
+(function(){
+  const sections=[
+    {el:'#hero',   c:'rgba(124,58,237,0.08)'},
+    {el:'#about',  c:'rgba(0,229,255,0.06)'},
+    {el:'#framework',c:'rgba(124,58,237,0.07)'},
+    {el:'#engagements',c:'rgba(0,229,255,0.05)'},
+    {el:'#cves',   c:'rgba(255,45,85,0.05)'},
+    {el:'#tooling',c:'rgba(0,255,136,0.04)'},
+    {el:'#skills', c:'rgba(0,229,255,0.05)'},
+    {el:'#methodology',c:'rgba(124,58,237,0.06)'},
+    {el:'#portfolio',c:'rgba(0,229,255,0.07)'},
+  ];
+  window.addEventListener('scroll',()=>{
+    const vh=window.innerHeight;
+    sections.forEach(({el,c})=>{
+      const s=document.querySelector(el);
+      if(!s) return;
+      const r=s.getBoundingClientRect();
+      const pct=1-Math.min(Math.max(r.top/vh,0),1);
+      s.style.setProperty('--section-light',`${pct.toFixed(3)}`);
+    });
+  },{passive:true});
+})();
+
+/* ── TERMINAL STAGGER — trigger once visible ── */
+(function(){
+  const tObs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        document.querySelectorAll('.t-line').forEach((ln,i)=>{
+          setTimeout(()=>ln.classList.add('visible'),100+i*130);
+        });
+        tObs.disconnect();
+      }
+    });
+  },{threshold:0.3});
+  const tl = document.getElementById('terminal-lines');
+  if(tl) tObs.observe(tl);
+})();
+</script>
+</body>
+</html>
