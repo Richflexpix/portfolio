@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- dark background -->
+  <rect width="32" height="32" rx="5" fill="#020408"/>
+  <!-- subtle border glow -->
+  <rect x="1" y="1" width="30" height="30" rx="4.5" fill="none" stroke="#00e5ff" stroke-width="0.6" opacity="0.4"/>
+  <!-- terminal chevron prompt -->
+  <polyline points="4,10 13,16 4,22"
+    fill="none" stroke="#00e5ff" stroke-width="2.8"
+    stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- cursor underline -->
+  <rect x="15" y="20.5" width="13" height="2.8" rx="1.4" fill="#00e5ff"/>
+  <!-- cursor blink bar (slightly dimmed) -->
+  <rect x="15" y="20.5" width="3" height="2.8" rx="1.4" fill="#ffffff" opacity="0.6"/>
+</svg>
